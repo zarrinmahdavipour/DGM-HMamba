@@ -59,6 +59,21 @@ python scripts/demo_real.py --data-root data --download --preset verified --spli
 
 Any option given after `--preset` overrides it. Results differ slightly from run to run on different hardware (floating-point non-determinism); the ± values above include the variation between model seeds. The block assignments are in `splits/pavia_u_block64_p7_seed{5..9}.json`; `--split-file` reproduces a partition exactly, and every run prints the split and normalisation fingerprints. The runs above were made with `.github/workflows/experiment-long.yml` (push a branch `long/<name>` holding `exp_args.txt` and `exp_stop_after.txt`).
 
+## Controlled studies with the released code (Kaggle T4)
+
+All numbers below are reproducible from the per-run artifacts (JSON summaries with split fingerprints, maps, curves, checkpoints, logs) attached to the releases. Split seed 5; model seed 42 unless stated. Demo-scale model (0.5 M). Model-seed variation of the map metric is ±4–5 OA, so per-seed paired differences are the informative statistic.
+
+| Release | Task(s) | Contents |
+|---|---|---|
+| [`kaggle-ip2pu-v1`](https://github.com/zarrinmahdavipour/DGM-HMamba/releases/tag/kaggle-ip2pu-v1) | IP→PU | 7 runs: exact reproduction of a released checkpoint, GloVe vs placeholder anchors, anchor-initialisation ablation, support-free rule, pipeline demo |
+| [`kaggle-s2pu-v1`](https://github.com/zarrinmahdavipour/DGM-HMamba/releases/tag/kaggle-s2pu-v1) | SA→PU | 5 runs, same protocol |
+| [`kaggle-i2sal-v1`](https://github.com/zarrinmahdavipour/DGM-HMamba/releases/tag/kaggle-i2sal-v1) | IP→SA | 5 runs; class-name anchors **hurt** here (near-duplicate class names) |
+| [`kaggle-hu-v1`](https://github.com/zarrinmahdavipour/DGM-HMamba/releases/tag/kaggle-hu-v1) | IP→HU | 5 runs; largest two-seed mean anchor benefit |
+| [`kaggle-sem-v1`](https://github.com/zarrinmahdavipour/DGM-HMamba/releases/tag/kaggle-sem-v1) | IP→PU, SA→PU | λ_sem ∈ {0.5×, 1×, 2×} sensitivity (4 runs) |
+| [`kaggle-seed7-v1`](https://github.com/zarrinmahdavipour/DGM-HMamba/releases/tag/kaggle-seed7-v1) | IP→PU, SA→PU, IP→HU | second model seed (seed = 7), 6 runs |
+
+Headline numbers (5-shot OA / map OA, seed 42): IP→PU 92.64 / 88.34 and SA→PU 92.21 / 80.56 with GloVe anchors vs 91.25 / 82.59 and 89.68 / 76.73 with placeholders; IP→SA 93.09 / 75.63 vs 95.23 / 77.95 (anchors hurt); IP→HU 89.44 / 76.46 vs 86.05 / 69.01. w/ vs w/o diffusion branch on IP→PU: 91.17 / 82.96 vs 91.25 / 82.59 (accuracy-neutral at this demo scale).
+
 ## Quick demo
 
 **In the browser:** open the [Colab notebook](https://colab.research.google.com/github/zarrinmahdavipour/DGM-HMamba/blob/main/notebooks/DGM_HMamba_demo.ipynb), choose *Runtime → Change runtime type → T4 GPU*, and *Run all*. It runs the smoke tests, downloads the two scenes, evaluates a verified model on its test region and draws the classification map; training the verified configuration from scratch is an optional, longer step. Without a GPU the notebook evaluates the few-shot episodes only and says so (the map would take 30–60 minutes on Colab's CPU).
@@ -77,15 +92,15 @@ python scripts/demo_real.py --download --stage1-iters 200 --stage2-steps 100   #
 
 The short run (≈0.5 M parameters, 200 Stage-1 iterations, 100 episodes, pixel-level split) only shows that the pipeline runs; its accuracies are far below the verified results. `demo_real.py` writes `demo_maps.png` (false colour, ground truth and predicted map), `demo_curves.png`, `demo_summary.json`, `split.json` and `model_final.pt` to `--output-dir`.
 
-Ablation switches of `demo_real.py`: `--no-diffusion` (w/o Diff), `--encoder cnn` (HDPM replaced by a residual 3-D CNN), `--static-prototypes` (class-mean prototypes, no L_gcl), `--lambda-adv 0` (no domain-adversarial alignment), `--lambda-diff`, `--lambda-gcl`.
+Ablation switches of `demo_real.py`: `--no-diffusion` (w/o Diff), `--encoder cnn` (HDPM replaced by a residual 3-D CNN), `--static-prototypes` (class-mean prototypes, no L_gcl), `--lambda-adv 0` (no domain-adversarial alignment), `--lambda-diff`, `--lambda-gcl`, `--anchor-init {embedding,feature,none}`, `--lambda-sem`, `--support-free`.
 
 On Windows the scripts switch the console to UTF-8 themselves, so no `PYTHONIOENCODING` setting is needed.
 
 ## Class-name embeddings (semantic anchors)
 
-**Status.** The manuscript initialises each DSSPE anchor from the 300-d GloVe vector of the class name, s_k = Proj(e_k), trains Proj on the source classes in Stage 1, and uses the same anchors for *label-free, support-free cross-scene* classification, ŷ = argmax_k cos(f, s_k) (its cross-scene table and the support-free column of its anchor ablation). Until 10 November 2026 the code had **no class-name embeddings**: every script used random placeholder vectors and Proj was never trained. Those experiments therefore **cannot be reproduced from this repository**, and they have not been reproduced with the code added since. All verified results above use the random placeholders.
+**Status.** The manuscript initialises each DSSPE anchor from the 300-d GloVe vector of the class name, s_k = Proj(e_k), trains Proj on the source classes in Stage 1, and uses the same anchors for *label-free, support-free cross-scene* classification, ŷ = argmax_k cos(f, s_k) (its cross-scene table and the support-free column of its anchor ablation). Since 10 November 2026 the code supports these anchors, and they have now been **tested with a controlled study executed entirely with this released code** (four transfer tasks, identical split seeds and model seeds, single factor toggled; 30+ runs). All artifacts are published in the `kaggle-*` releases listed above. Headline findings: class-name anchors improve full-scene accuracy on well-separated taxonomies (map OA +2 to +6), are neutral-to-harmful only where class names collapse onto near-duplicate embeddings (the four Salinas lettuce weeks share cosine 0.996), feature-initialised anchors give the worst map accuracy in every task, and the diffusion branch is accuracy-neutral at this demo scale.
 
-**What the code now provides.** `--class-embeddings FILE` loads one vector per class name; Stage 1 then trains Proj with an additional loss L_sem, Proj is frozen in Stage 2, and `--support-free` evaluates the support-free rule on the test region (label-free only together with `--stage2-steps 0`). `--anchor-init {embedding,feature,none}` selects the manuscript's three anchor variants (embedding-based, feature-based s_k = P_k^(0), and no semantic term with α_s = 0).
+**What the code provides.** `--class-embeddings FILE` loads one vector per class name; Stage 1 then trains Proj with an additional loss L_sem, Proj is frozen in Stage 2, and `--support-free` evaluates the support-free rule on the test region (label-free only together with `--stage2-steps 0`). `--anchor-init {embedding,feature,none}` selects the manuscript's three anchor variants (embedding-based, feature-based s_k = P_k^(0), and no semantic term with α_s = 0).
 
 `class_embeddings/glove.6B.300d.json` is included: the 300-d [GloVe 6B](https://nlp.stanford.edu/projects/glove/) vectors (Public Domain Dedication and License) of the class names of all five scenes, built by `.github/workflows/class-embeddings.yml` (73 of 75 tokens found; "windrowed" and "senesced" are out of vocabulary, so "Hay-windrowed" and "Corn senesced green weeds" rest on their other words).
 
@@ -184,7 +199,7 @@ dgm_hmamba/
 scripts/
   demo_forward.py    synthetic smoke test
   demo_train.py      synthetic two-stage training demo
-  demo_real.py       real-data runs (Indian Pines -> Pavia University), --preset verified, --weights
+  demo_real.py       real-data runs, --preset verified, --weights
   make_splits.py     writes the block assignments in splits/
   make_class_embeddings.py   builds the class-name embedding file from a GloVe text file
 class_embeddings/    GloVe 6B 300-d vectors of the class names (semantic anchors)
@@ -204,15 +219,15 @@ tests/               pytest smoke tests and a synthetic-data generator (used by 
 
 ## Known differences from the manuscript
 
-This is a clean re-implementation. Saved models and per-run results are included for the verified demo configuration only, not for the manuscript's experiments. The following points differ from the manuscript text:
+This is a clean re-implementation. Saved models and per-run results are included for the verified demo configuration and for the controlled studies above, not for the manuscript's original experiments. The following points differ from the manuscript text:
 
 1. **Model size and speed.** With the manuscript configuration in `config.py` the model has about 43.5 M trainable parameters (HDPM ≈ 42.2 M), whereas the manuscript reports 8.6 M. The selective scan in `mamba_block.py` is a sequential PyTorch loop without the `mamba-ssm` CUDA kernels, so runtime and memory are far higher than the per-patch latency reported in the manuscript.
-2. **Semantic anchors.** Class-name embeddings are optional (`--class-embeddings`, see [Class-name embeddings](#class-name-embeddings-semantic-anchors)); without them the anchors are random placeholder vectors, as in all verified results, and `train.py` / `train_cross_domain.py` still use placeholders only. The GloVe release, the handling of compound class names and the loss that trains Proj are not given in the manuscript, so the choices made here may differ from the authors'. The support-free cross-scene results and the anchor ablation of the manuscript have not been reproduced with this code, and the PCA band projection for unseen sensors is not implemented.
-3. **Data split.** `train.py` and the default split of `demo_real.py` divide the labelled target pixels 50/50 per class into meta-training and meta-testing pools (no spatial separation); the manuscript's pool sizes and small-class rules are not reproduced. Episodes that would need more samples than a class has are skipped instead of sampled with replacement. The verified results use the geographic block split instead (`--split block`).
+2. **Semantic anchors.** Class-name embeddings are optional (`--class-embeddings`, see [Class-name embeddings](#class-name-embeddings-semantic-anchors)); without them the anchors are random placeholder vectors, as in all verified results, and `train.py` / `train_cross_domain.py` still use placeholders only. The GloVe release, the handling of compound class names and the loss that trains Proj are not given in the manuscript, so the choices made here may differ from the authors'. The manuscript's *original* support-free cross-scene table and zero-shot anchor ablation were **not** reproduced as published; instead, an independent controlled study with this code (the `kaggle-*` releases above) quantifies the anchor design under a spatially independent block-split protocol and reports a taxonomy-dependent boundary condition. The PCA band projection for unseen sensors is not implemented.
+3. **Data split.** `train.py` and the default split of `demo_real.py` divide the labelled target pixels 50/50 per class into meta-training and meta-testing pools (no spatial separation); the manuscript's pool sizes and small-class rules are not reproduced. Episodes that would need more samples than a class has are skipped instead of sampled with replacement. The verified results and the controlled studies use the geographic block split instead (`--split block`).
 4. **HDPM details.** Patch merging gives 81 / 16 / 4 tokens per level (manuscript ≈ 81 / 25 / 9); the spatial path takes the spectral path's output, so the paths run in sequence; the cross-path fusion adds a residual connection.
 5. **DSSPE details.** Graph diffusion uses the exact operator exp(−ηL) on the non-negative cosine graph of the initial prototypes; the graph contrastive loss uses an MLP encoder with feature-noise views and no edge dropout.
 6. **Changes for stable training**, each explained in the code: LayerNorm pre-normalisation inside each Mamba block, gradient-norm clipping, identity initialisation of the modulation heads (γ = 1, β = 0), a bounded skip path in the denoiser, detached inputs to the diffusion loss, and a straight-through gradient for the band projections through the diffusion enhancement. The verified configuration also uses the training additions listed under *Verified results*.
-7. **Experiments.** The ablation switches listed under *Quick demo* are included; baselines, the sensitivity, noise and t-SNE experiments, the multi-seed driver for the manuscript's tables and the significance tests are not.
+7. **Experiments.** The ablation switches listed under *Quick demo* are included; baselines, the noise and t-SNE experiments, the multi-seed driver for the manuscript's tables and the significance tests are not; the λ_sem sensitivity study is included in release `kaggle-sem-v1`.
 
 ## Citation
 
