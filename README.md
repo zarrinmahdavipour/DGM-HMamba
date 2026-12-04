@@ -71,6 +71,7 @@ All numbers below are reproducible from the per-run artifacts (JSON summaries wi
 | [`kaggle-hu-v1`](https://github.com/zarrinmahdavipour/DGM-HMamba/releases/tag/kaggle-hu-v1) | IP→HU | 5 runs; largest two-seed mean anchor benefit |
 | [`kaggle-sem-v1`](https://github.com/zarrinmahdavipour/DGM-HMamba/releases/tag/kaggle-sem-v1) | IP→PU, SA→PU | λ_sem ∈ {0.5×, 1×, 2×} sensitivity (4 runs) |
 | [`kaggle-seed7-v1`](https://github.com/zarrinmahdavipour/DGM-HMamba/releases/tag/kaggle-seed7-v1) | IP→PU, SA→PU, IP→HU | second model seed (seed = 7), 6 runs |
+| [`kaggle-seed123-eval-v1`](https://github.com/zarrinmahdavipour/DGM-HMamba/releases/tag/kaggle-seed123-eval-v1) | IP→PU, SA→PU, IP→HU, IP→SA | third model seed (seed = 123, 4 runs) + ε̂ content controls (random 57.84 / shuffled 78.88 vs 91.63 clean) |
 
 Headline numbers (5-shot OA / map OA, seed 42): IP→PU 92.64 / 88.34 and SA→PU 92.21 / 80.56 with GloVe anchors vs 91.25 / 82.59 and 89.68 / 76.73 with placeholders; IP→SA 93.09 / 75.63 vs 95.23 / 77.95 (anchors hurt); IP→HU 89.44 / 76.46 vs 86.05 / 69.01. w/ vs w/o diffusion branch on IP→PU: 91.17 / 82.96 vs 91.25 / 82.59 (accuracy-neutral at this demo scale).
 
