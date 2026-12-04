@@ -232,16 +232,7 @@ This is a clean re-implementation. Saved models and per-run results are included
 
 ## Citation
 
-```bibtex
-@article{mahdavipour2026dgmhmamba,
-  title   = {{DGM-HMamba}: Diffusion-guided hierarchical {Mamba} with dynamic prototype evolution
-             for cross-domain hyperspectral image classification under episodic meta-learning},
-  author  = {Mahdavipour, Zarrin and Khader, Abdolraheem and Hu, Ling and Xiao, Liang},
-  journal = {Neurocomputing},
-  note    = {Submitted},
-  year    = {2026}
-}
-```
+
 
 ## License
 
