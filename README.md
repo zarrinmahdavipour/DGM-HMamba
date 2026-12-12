@@ -6,6 +6,7 @@
 
 PyTorch implementation of **DGM-HMamba: Diffusion-guided hierarchical Mamba with dynamic prototype evolution for cross-domain hyperspectral image classification under episodic meta-learning** (Z. Mahdavipour, A. Khader, L. Hu, L. Xiao; manuscript submitted to *Neurocomputing*).
 
+
 DGM-HMamba has three modules:
 
 | Module | Role | Code |
