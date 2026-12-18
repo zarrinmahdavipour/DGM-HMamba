@@ -3,9 +3,6 @@
 **Hierarchical dual-path Mamba with semantically anchored prototype evolution for
 cross-domain hyperspectral image classification under episodic meta-learning**
 
-Zarrin Mahdavipour, Ling Hu, Abdolraheem Khader, Liang Xiao
-(Nanjing University of Science and Technology)
-
 ---
 
 ## Overview
@@ -207,10 +204,6 @@ label-budget probe above quantifies this.
 on near-duplicate taxonomies (e.g., Salinas); check maximum pairwise cosine
 of the class-name embeddings before enabling them.
 
-## Citation
-
-
-
 ## Data availability
 
 All scenes are public benchmarks. Code, checkpoints, per-run logs, split
@@ -219,4 +212,4 @@ above.
 
 ## License
 
-
+[MIT]
