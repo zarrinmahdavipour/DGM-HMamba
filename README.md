@@ -209,16 +209,7 @@ of the class-name embeddings before enabling them.
 
 ## Citation
 
-```bibtex
-@article{mahdavipour2026dgmhmamba,
-  title   = {DGM-HMamba: Hierarchical dual-path Mamba with semantically anchored
-             prototype evolution for cross-domain hyperspectral image
-             classification under episodic meta-learning},
-  author  = {Mahdavipour, Zarrin and Hu, Ling and Khader, Abdolraheem and Xiao, Liang},
-  journal = {Neurocomputing (submitted)},
-  year    = {2026}
-}
-```
+
 
 ## Data availability
 
@@ -228,4 +219,4 @@ above.
 
 ## License
 
-[MIT]
+
